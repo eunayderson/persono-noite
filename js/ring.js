@@ -19,8 +19,6 @@
 import { packetOffset, packetCrc, packetPayload } from "./packets.js";
 import { trimFiller } from "./decode.js";
 
-const MIN_PREFIX = 12;
-
 export function commonPrefix(a, b) {
   const n = Math.min(a.length, b.length);
   let i = 0;
@@ -28,19 +26,25 @@ export function commonPrefix(a, b) {
   return i;
 }
 
-// Bytes do começo de "next" que já estavam na versão anterior (sem o enchimento).
+// Bytes do começo de "next" que já tinham sido entregues na versão anterior do mesmo
+// endereço (o pacote em que o sensor estava escrevendo e que foi completado depois).
+// Com enchimento na versão anterior, só vale se o trecho escrito reaparece inteiro.
 export function continuedBytes(prev, next) {
   if (!prev) return 0;
-  return commonPrefix(trimFiller(packetPayload(prev)), packetPayload(next));
+  const full = packetPayload(prev);
+  const kept = trimFiller(full);
+  const same = commonPrefix(kept, packetPayload(next));
+  if (kept.length < full.length) return same === kept.length ? same : 0;
+  return same;
 }
 
-// A versão nova parece a mesma escrita, só que completada: o trecho já escrito
-// (sem o enchimento) aparece inteiro no começo, ou um prefixo longo coincide.
+// A versão nova é a mesma escrita, só que completada? Exige enchimento na versão
+// anterior: com o sensor parado, amostras iguais repetem muito e um prefixo igual
+// por coincidência é comum, então prefixo sozinho não basta.
 export function isContinuation(prev, next) {
-  const kept = trimFiller(packetPayload(prev));
-  const same = commonPrefix(kept, packetPayload(next));
-  const hadFiller = kept.length < packetPayload(prev).length;
-  return (hadFiller && same === kept.length && same > 0) || same >= MIN_PREFIX;
+  const full = packetPayload(prev);
+  const kept = trimFiller(full);
+  return kept.length < full.length && kept.length > 0 && commonPrefix(kept, packetPayload(next)) === kept.length;
 }
 
 // Maior trecho circular contínuo de posições com flag falsa. null se não houver nenhuma.
