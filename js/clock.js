@@ -13,6 +13,12 @@ export function setSpeed(s) {
 
 export const getSpeed = () => speed;
 
+// Modo simulado acelerado: continua de onde o relógio estava antes de recarregar a página,
+// para a noite retomada não voltar no tempo.
+export function resumeFrom(simMs) {
+  if (Number.isFinite(simMs) && simMs > now()) { realBase = Date.now(); simBase = simMs; }
+}
+
 export function now() {
   return speed === 1 ? Date.now() : simBase + (Date.now() - realBase) * speed;
 }

@@ -35,7 +35,7 @@ export class MockRing {
     this.slot = 0;
     this.pos = 0;
     this.g = 0; // amostras já geradas
-    this.rand = rng(seed);
+    this.rand = rng(seed ^ Math.floor(startMs / 1000));
   }
 
   // Movimento do minuto: quase sempre parado, às vezes vira (troca de posição) ou se mexe.
