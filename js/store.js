@@ -17,7 +17,12 @@ function open() {
         s.createIndex("nightId", "nightId");
       }
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      // outra aba (ou versão nova) pediu para mudar o banco: solta a conexão
+      db.onversionchange = () => { db.close(); dbPromise = null; };
+      resolve(db);
+    };
     req.onerror = () => reject(req.error);
   });
   return dbPromise;
