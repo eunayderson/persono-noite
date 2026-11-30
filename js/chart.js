@@ -10,7 +10,7 @@ function niceTop(v) {
 
 export function activityChart(minutes, { width = 640, height = 220 } = {}) {
   if (!minutes.length) return `<p class="vazio">Sem minutos para mostrar.</p>`;
-  const padL = 40, padR = 8, padT = 10, padB = 26;
+  const padL = 40, padR = 8, padT = 22, padB = 26;
   const pw = width - padL - padR, ph = height - padT - padB;
   const vals = minutes.filter((m) => m.mg != null).map((m) => m.mg).sort((a, b) => a - b);
   const top = niceTop(vals.length ? Math.max(20, vals[Math.floor((vals.length - 1) * 0.98)]) : 20);
@@ -53,5 +53,5 @@ export function activityChart(minutes, { width = 640, height = 220 } = {}) {
   return `<svg class="grafico" viewBox="0 0 ${width} ${height}" role="img" aria-label="Atividade por minuto em mg, de ${esc(hhmm(t0))}">` +
     `<defs><pattern id="hachura" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hachura"/></pattern></defs>` +
     `<g class="lacunas">${gaps}</g>${yTicks}${xTicks}<path class="barras" d="${bars}"/>` +
-    `<text x="4" y="${padT + 8}" class="unidade">mg</text></svg>`;
+    `<text x="${padL - 6}" y="12" text-anchor="end" class="unidade">mg</text></svg>`;
 }
