@@ -26,6 +26,8 @@ const timeout = (ms, text) => new Promise((_, reject) =>
   setTimeout(() => reject(Object.assign(new Error(text), { name: "TimeoutError" })), ms));
 
 export class PersonoSensor extends EventTarget {
+  #listening = new WeakSet();
+
   constructor({ log = () => {} } = {}) {
     super();
     this.log = log;
@@ -76,8 +78,15 @@ export class PersonoSensor extends EventTarget {
     const svc = await server.getPrimaryService(SERVICE);
     this.cmd = await svc.getCharacteristic(CHAR_CMD);
     this.data = await svc.getCharacteristic(CHAR_DATA);
-    this.cmd.addEventListener("characteristicvaluechanged", (e) => this.#onCmd(e));
-    this.data.addEventListener("characteristicvaluechanged", (e) => this.#onData(e));
+    // o navegador pode devolver o mesmo objeto depois de reconectar: não duplica o ouvinte
+    if (!this.#listening.has(this.cmd)) {
+      this.#listening.add(this.cmd);
+      this.cmd.addEventListener("characteristicvaluechanged", (e) => this.#onCmd(e));
+    }
+    if (!this.#listening.has(this.data)) {
+      this.#listening.add(this.data);
+      this.data.addEventListener("characteristicvaluechanged", (e) => this.#onData(e));
+    }
     await this.cmd.startNotifications();
     await this.data.startNotifications();
     this.log("conectado e inscrito nos canais");
